@@ -12,7 +12,6 @@ class ModbusDevice extends BaseDevice {
     #sessionStartedAt = null;
     #availabilityWatchdog = null;
     #retryCount = 0;
-    #maxRetries = 30; // Maximum number of consecutive retry attempts
     #isReconnecting = false;
     #connectionGeneration = 0;
     #deleted = false;
@@ -157,14 +156,13 @@ class ModbusDevice extends BaseDevice {
         this.destroySession();
     }
 
-    // Schedules one reconnection at a time with exponential backoff.
+    // Schedules one reconnection at a time with exponential backoff. There is
+    // deliberately no retry limit: an inverter can be unreachable for hours (a
+    // Wi-Fi outage, or asleep overnight), and giving up left the device offline
+    // until the app was restarted even after the inverter was back. Once the
+    // backoff reaches its 10 minute cap, keep probing at that interval.
     #scheduleReconnection(address, port, polling, timeout, generation = this.#connectionGeneration) {
         if (!this.#isCurrentGeneration(generation) || this.#isReconnecting) {
-            return;
-        }
-
-        if (this.#retryCount >= this.#maxRetries) {
-            this.logMessage(`Maximum retry attempts (${this.#maxRetries}) reached. Stopping reconnection attempts.`);
             return;
         }
 
@@ -178,7 +176,7 @@ class ModbusDevice extends BaseDevice {
         const maxDelay = 10 * 60 * 1000;
         const delay = Math.min(baseDelay * Math.pow(2, attempt - 1), maxDelay);
 
-        this.logMessage(`Scheduling reconnection attempt ${attempt}/${this.#maxRetries} in ${Math.round(delay / 1000)}s`);
+        this.logMessage(`Scheduling reconnection attempt ${attempt} in ${Math.round(delay / 1000)}s`);
 
         this._retryTimeout = this.homey.setTimeout(async () => {
             // The handle no longer represents a pending timer once it fires.
@@ -187,7 +185,7 @@ class ModbusDevice extends BaseDevice {
                 return;
             }
 
-            this.logMessage(`Retry attempt ${attempt}/${this.#maxRetries}: Attempting to reconnect...`);
+            this.logMessage(`Retry attempt ${attempt}: Attempting to reconnect...`);
             try {
                 await this.#establishConnection(address, port, polling, timeout, generation);
             } catch (err) {
@@ -195,7 +193,7 @@ class ModbusDevice extends BaseDevice {
                     return;
                 }
 
-                this.error(`Reconnection attempt ${attempt}/${this.#maxRetries} failed: ${utilFunctions.formatError(err)}`);
+                this.error(`Reconnection attempt ${attempt} failed: ${utilFunctions.formatError(err)}`);
                 await this.setUnavailable(utilFunctions.formatError(err) || 'Connection failed').catch(setUnavailableError => {
                     this.error(`Failed to set device unavailable: ${utilFunctions.formatError(setUnavailableError)}`);
                 });
