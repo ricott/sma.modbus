@@ -1,4 +1,8 @@
 {
+  "2.11.2": {
+    "en": "Devices now keep trying to reconnect after a longer connection loss, for example a Wi-Fi outage or overnight, instead of giving up after a few hours and staying offline until the app was restarted.",
+    "sv": "Enheterna fortsätter nu att försöka återansluta efter ett längre avbrott, till exempel ett wifi-avbrott eller över natten, i stället för att ge upp efter några timmar och vara offline tills appen startades om."
+  },
   "2.11.1": {
     "en": "Removed leftover battery fields from inverters paired with older app versions, which caused an 'empty battery' warning. Hybrid inverters without a battery are no longer offered as a battery device.",
     "sv": "Tog bort kvarvarande batterifält från växelriktare som lagts till med äldre appversioner, vilket gav en varning om tomt batteri. Hybridväxelriktare utan batteri erbjuds inte längre som batterienhet."

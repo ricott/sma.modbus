@@ -1,7 +1,7 @@
 {
   "id": "sma.modbus",
   "sdk": 3,
-  "version": "2.11.1",
+  "version": "2.11.2",
   "compatibility": ">=12.9.0",
   "name": {
     "en": "SMA Energy",

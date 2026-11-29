@@ -1,6 +1,6 @@
 {
   "name": "sma.modbus",
-  "version": "2.11.1",
+  "version": "2.11.2",
   "description": "Monitor SMA SunnyBoy inverters over modbus protocol",
   "main": "app.js",
   "dependencies": {
